@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0a111c">
+  <title>PIX Universal · NFC Sam</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="page-header">
+      <p class="brand">NFC Sam</p>
+      <h1>PIX Universal</h1>
+    </header>
+
+    <section id="message" class="card message" role="status" aria-atomic="true">
+      <h2 id="message-title">Aguardando código PIX</h2>
+      <p id="message-detail">Abra o link da TAG para exibir os dados do PIX.</p>
+    </section>
+
+    <section id="payment" class="payment" aria-labelledby="recipient" hidden>
+      <div class="card details">
+        <p class="label">Recebedor informado</p>
+        <h2 id="recipient"></h2>
+        <p id="amount" class="amount"></p>
+        <dl>
+          <div><dt>Chave PIX</dt><dd id="key"></dd></div>
+          <div><dt>Cidade</dt><dd id="city"></dd></div>
+          <div><dt>TXID</dt><dd id="txid"></dd></div>
+        </dl>
+      </div>
+
+      <div class="card payment-actions">
+        <button id="copy" type="button">Copiar PIX</button>
+        <p id="copy-status" class="copy-status" role="status" aria-atomic="true"></p>
+        <div id="manual" hidden>
+          <label for="full-code">Código PIX completo</label>
+          <textarea id="full-code" readonly rows="4" spellcheck="false"></textarea>
+        </div>
+        <p class="instructions">Cole o código no app do banco ou escaneie o QR Code.</p>
+        <canvas id="qr" role="img" aria-label="QR Code PIX para escanear com o app do banco"></canvas>
+      </div>
+      <p class="review">Confira o recebedor no app do banco antes de confirmar.</p>
+    </section>
+
+    <noscript><p class="review">Ative o JavaScript para validar e exibir o código PIX.</p></noscript>
+  </main>
+</body>
+</html>
