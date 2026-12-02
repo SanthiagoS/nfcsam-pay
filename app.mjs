@@ -1,5 +1,6 @@
 import { PixError, pixFromFragment } from "./pix.mjs";
 import qrcode from "./vendor/qrcode.mjs";
+import { merchantFromQuery, paymentLanguage } from "./merchant.mjs";
 
 const byId = (id) => document.getElementById(id);
 const message = byId("message");
@@ -8,7 +9,39 @@ const canvas = byId("qr");
 const copyStatus = byId("copy-status");
 const manual = byId("manual");
 const fullCode = byId("full-code");
-const formatter = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const merchant = byId("merchant");
+const merchantName = byId("merchant-name");
+const merchantLogo = byId("merchant-logo");
+const branding = merchantFromQuery(location.search);
+const language = paymentLanguage(branding, navigator.language);
+const formatter = new Intl.NumberFormat(language, { style: "currency", currency: "BRL" });
+const text = {
+  "pt-BR": {
+    title: "Pagamento PIX", recipient: "Recebedor informado", key: "Chave PIX", city: "Cidade", copy: "Copiar PIX",
+    manual: "Código PIX completo", instructions: "Cole o código no app do banco ou escaneie o QR Code.",
+    review: "Confira o recebedor no app do banco antes de confirmar.",
+    qr: "QR Code PIX para escanear com o app do banco", logo: "Logotipo da empresa",
+    open: "Cliente INFORMA valor", fixed: "Cliente PAGA valor",
+    copied: "Código PIX copiado.", fallback: "Selecione e copie o código completo abaixo.",
+  },
+  en: {
+    title: "PIX Payment", recipient: "PIX recipient", key: "PIX key", city: "City", copy: "Copy PIX",
+    manual: "Full PIX code", instructions: "Paste the code into your banking app or scan the QR code.",
+    review: "Verify the recipient in your banking app before confirming.",
+    qr: "PIX QR code to scan with your banking app", logo: "Company logo",
+    open: "Enter the payment amount", fixed: "Payment amount",
+    copied: "PIX code copied.", fallback: "Select and copy the full code below.",
+  },
+  zh: {
+    title: "PIX 支付", recipient: "PIX 收款人", key: "PIX 密钥", city: "城市", copy: "复制 PIX",
+    manual: "完整 PIX 代码", instructions: "请将代码粘贴到银行应用中，或扫描二维码。",
+    review: "确认付款前，请在银行应用中核对收款人。",
+    qr: "使用银行应用扫描 PIX 二维码", logo: "公司标志",
+    open: "请输入付款金额", fixed: "付款金额",
+    copied: "已复制 PIX 代码。", fallback: "请选择并复制下方的完整代码。",
+  },
+};
+let labels = text["pt-BR"];
 const errors = {
   missing: ["Aguardando código PIX", "Abra o link da TAG para exibir os dados do PIX."],
   fragment: ["Link PIX inválido", "O link está incompleto ou fora do formato esperado. Leia a TAG novamente."],
@@ -18,6 +51,21 @@ const errors = {
   display: ["Falha ao exibir o QR Code", "Recarregue a página para tentar novamente."],
 };
 let currentPayload = "";
+
+function showMerchant() {
+  if (merchantLogo.hasAttribute("src")) return;
+  merchantName.textContent = branding.name;
+  merchantName.hidden = !branding.name;
+  merchantLogo.hidden = !branding.logo;
+  merchantLogo.alt = branding.name ? "" : labels.logo;
+  merchant.hidden = merchantName.hidden && merchantLogo.hidden;
+  if (branding.logo) merchantLogo.src = branding.logo;
+}
+
+merchantLogo.addEventListener("error", () => {
+  merchantLogo.hidden = true;
+  merchant.hidden = merchantName.hidden;
+});
 
 function drawQr(payload) {
   const qr = qrcode(0, "M");
@@ -41,6 +89,12 @@ function drawQr(payload) {
   }
 }
 
+function setTitle(locale) {
+  document.documentElement.lang = locale;
+  byId("page-title").textContent = text[locale].title;
+  document.title = text[locale].title + " · NFC Sam";
+}
+
 function render() {
   currentPayload = "";
   payment.hidden = true;
@@ -51,15 +105,23 @@ function render() {
   try {
     const pix = pixFromFragment(location.hash);
     drawQr(pix.payload);
+    labels = text[language];
+    setTitle(language);
+    for (const element of payment.querySelectorAll("[data-text]")) {
+      element.textContent = labels[element.dataset.text];
+    }
+    canvas.setAttribute("aria-label", labels.qr);
     byId("recipient").textContent = pix.recipient;
     byId("key").textContent = pix.key;
     byId("city").textContent = pix.city;
     byId("amount").textContent = pix.amountCents === null
-      ? "Cliente INFORMA valor" : "Cliente PAGA valor · " + formatter.format(pix.amountCents / 100);
+      ? labels.open : labels.fixed + " · " + formatter.format(pix.amountCents / 100);
+    if (branding.name || branding.logo) showMerchant();
     currentPayload = pix.payload;
     message.hidden = true;
     payment.hidden = false;
   } catch (error) {
+    setTitle("pt-BR");
     const code = error instanceof PixError ? error.code : "display";
     const [title, detail] = errors[code];
     byId("message-title").textContent = title;
@@ -77,12 +139,12 @@ byId("copy").addEventListener("click", async () => {
     if (payload !== currentPayload) return;
     manual.hidden = true;
     fullCode.value = "";
-    copyStatus.textContent = "Código PIX copiado.";
+    copyStatus.textContent = labels.copied;
   } catch {
     if (payload !== currentPayload) return;
     fullCode.value = payload;
     manual.hidden = false;
-    copyStatus.textContent = "Selecione e copie o código completo abaixo.";
+    copyStatus.textContent = labels.fallback;
     fullCode.focus();
     fullCode.select();
   }

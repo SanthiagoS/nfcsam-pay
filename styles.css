@@ -44,6 +44,29 @@ h2 { line-height: 1.2; overflow-wrap: anywhere; }
 .message.error h2 { color: #ffcec7; }
 .label, dt, .instructions, .review { color: var(--muted); }
 .label, dt { font-size: .875rem; }
+.merchant {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  margin-bottom: .9rem;
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--border);
+}
+.merchant img {
+  flex: none;
+  width: clamp(2.5rem, 12vw, 4rem);
+  aspect-ratio: 1;
+  border-radius: .5rem;
+  object-fit: contain;
+}
+.merchant p {
+  min-width: 0;
+  color: var(--accent);
+  font-size: clamp(1.2rem, 5vw, 1.65rem);
+  font-weight: 750;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
 .details h2 { margin-top: .3rem; font-size: clamp(1.35rem, 5vw, 1.8rem); }
 .amount { color: var(--accent); margin-top: .75rem; font-size: 1.35rem; font-weight: 750; }
 dl { margin-top: 1.25rem; }
