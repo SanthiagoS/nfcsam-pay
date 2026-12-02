@@ -54,9 +54,8 @@ function render() {
     byId("recipient").textContent = pix.recipient;
     byId("key").textContent = pix.key;
     byId("city").textContent = pix.city;
-    byId("txid").textContent = pix.txid ?? "Sem TXID";
     byId("amount").textContent = pix.amountCents === null
-      ? "Valor aberto" : "Valor fixo · " + formatter.format(pix.amountCents / 100);
+      ? "Cliente INFORMA valor" : "Cliente PAGA valor · " + formatter.format(pix.amountCents / 100);
     currentPayload = pix.payload;
     message.hidden = true;
     payment.hidden = false;
