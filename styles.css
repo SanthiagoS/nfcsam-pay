@@ -122,3 +122,23 @@ textarea {
   .payment { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .review { grid-column: 1 / -1; }
 }
+
+.review {
+  padding: 1rem;
+  border: 1px solid #e2b44f;
+  border-radius: 0.75rem;
+  background: #202820;
+  color: #f3f6f4;
+  line-height: 1.55;
+}
+
+.review strong {
+  display: block;
+  margin-bottom: 0.75rem;
+  color: #e2b44f;
+  font-weight: 800;
+}
+
+.review p + p {
+  margin-top: 0.75rem;
+}
