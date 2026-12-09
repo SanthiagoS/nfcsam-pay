@@ -12,6 +12,7 @@ const fullCode = byId("full-code");
 const merchant = byId("merchant");
 const merchantName = byId("merchant-name");
 const merchantLogo = byId("merchant-logo");
+const showLogoButton = byId("show-merchant-logo");
 const branding = merchantFromQuery(location.search);
 const language = paymentLanguage(branding, navigator.language);
 const formatter = new Intl.NumberFormat(language, { style: "currency", currency: "BRL" });
@@ -26,6 +27,8 @@ const text = {
     qr: "QR Code PIX para escanear com o app do banco", logo: "Logotipo da empresa",
     open: "Cliente INFORMA valor", fixed: "Cliente PAGA valor",
     copied: "Código PIX copiado.", fallback: "Selecione e copie o código completo abaixo.",
+    // pt-BR
+    showLogo: "Exibir logotipo da empresa",
   },
   en: {
     title: "PIX Payment", recipient: "PIX recipient", key: "PIX key", city: "City", copy: "Copy PIX",
@@ -37,6 +40,8 @@ const text = {
     qr: "PIX QR code to scan with your banking app", logo: "Company logo",
     open: "Enter the payment amount", fixed: "Payment amount",
     copied: "PIX code copied.", fallback: "Select and copy the full code below.",
+    // en
+    showLogo: "Show company logo",
   },
   zh: {
     title: "PIX 支付", recipient: "PIX 收款人", key: "PIX 密钥", city: "城市", copy: "复制 PIX",
@@ -48,6 +53,8 @@ const text = {
     qr: "使用银行应用扫描 PIX 二维码", logo: "公司标志",
     open: "请输入付款金额", fixed: "付款金额",
     copied: "已复制 PIX 代码。", fallback: "请选择并复制下方的完整代码。",
+    // zh
+    showLogo: "显示公司标志",
   },
 };
 let labels = text["pt-BR"];
@@ -61,20 +68,34 @@ const errors = {
 };
 let currentPayload = "";
 
+
 function showMerchant() {
-  if (merchantLogo.hasAttribute("src")) return;
   merchantName.textContent = branding.name;
   merchantName.hidden = !branding.name;
-  merchantLogo.hidden = !branding.logo;
+
+  merchantLogo.hidden = true;
   merchantLogo.alt = branding.name ? "" : labels.logo;
-  merchant.hidden = merchantName.hidden && merchantLogo.hidden;
-  if (branding.logo) merchantLogo.src = branding.logo;
+
+  showLogoButton.hidden = !branding.logo;
+  merchant.hidden = !branding.name && !branding.logo;
 }
+
+showLogoButton.addEventListener("click", () => {
+  if (!branding.logo) return;
+
+  showLogoButton.hidden = true;
+  merchantLogo.src = branding.logo;
+});
+
+merchantLogo.addEventListener("load", () => {
+  merchantLogo.hidden = false;
+});
 
 merchantLogo.addEventListener("error", () => {
   merchantLogo.hidden = true;
-  merchant.hidden = merchantName.hidden;
+  showLogoButton.hidden = false;
 });
+  
 
 function drawQr(payload) {
   const qr = qrcode(0, "M");
