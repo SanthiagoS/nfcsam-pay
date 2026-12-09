@@ -25,10 +25,13 @@
 
     <section id="payment" class="payment" aria-labelledby="recipient" hidden>
       <div class="card details">
-        <div id="merchant" class="merchant" hidden>
-          <img id="merchant-logo" alt="" referrerpolicy="no-referrer" hidden>
-          <p id="merchant-name" hidden></p>
-        </div>
+       <div id="merchant" class="merchant" hidden>
+        <img id="merchant-logo" alt="" referrerpolicy="no-referrer" hidden>
+           <button id="show-merchant-logo" type="button" data-text="showLogo" hidden>
+           Exibir logotipo da empresa
+           </button>
+         <p id="merchant-name" hidden></p>
+       </div>
         <p class="label" data-text="recipient">Recebedor informado</p>
         <h2 id="recipient"></h2>
         <p id="amount" class="amount"></p>
