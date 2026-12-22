@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'sha256-ldyJret3eX2+U+gpFglurwKG0pw5DaeWbM6AFpyy2MU='; connect-src https://unaftrfhpwtynvmqktqy.supabase.co https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#0a111c">
+  <title>Pagamento PIX · NFC Sam</title>
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+.managed-form { display: grid; gap: .9rem; }
+.managed-form input { width: 100%; min-height: 3rem; padding: .65rem; background: #0a111c; color: inherit; font: inherit; border: 1px solid var(--border); border-radius: .5rem; }
+.managed-form input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+button:disabled, input:disabled { opacity: .55; cursor: default; }
+#challenge { margin-block: 1rem; }
+#challenge:empty { display: none; }
+#prepare-status:empty { display: none; }
+  </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+  <script type="module" src="./gerenciado.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="page-header">
+      <p class="brand">NFC Sam</p>
+      <h1 id="page-title" data-label="title">Pagamento PIX</h1>
+    </header>
+
+    <section id="message" class="card message" role="status" aria-atomic="true">
+      <h2 id="message-title">Consultando TAG PIX…</h2>
+      <p id="message-detail">Aguarde a verificação de segurança.</p>
+      <button id="retry-lookup" type="button" data-label="retry" hidden>Tentar novamente</button>
+    </section>
+
+    <section id="prepare" class="card managed-form" hidden>
+      <h2 data-label="prepare">Valor do PIX</h2>
+      <p id="fixed-amount" class="amount" hidden></p>
+      <div id="free-amount" hidden>
+        <label for="amount-input" data-label="enter">Informe o valor (R$)</label>
+        <input id="amount-input" type="text" inputmode="decimal" autocomplete="off"
+               maxlength="10" aria-describedby="amount-range">
+        <p id="amount-range" class="label"></p>
+      </div>
+      <button id="generate" type="button" data-label="generate">Gerar PIX</button>
+      <p id="prepare-status" role="status" aria-atomic="true"></p>
+    </section>
+
+    <div id="challenge"></div>
+
+    <section id="payment" class="payment" aria-labelledby="recipient" hidden>
+      <div class="card details">
+        <p class="label" data-label="recipient">Recebedor informado</p>
+        <h2 id="recipient"></h2>
+        <p id="amount" class="amount"></p>
+        <dl>
+          <div><dt data-label="key">Chave PIX</dt><dd id="key"></dd></div>
+          <div><dt data-label="city">Cidade</dt><dd id="city"></dd></div>
+        </dl>
+      </div>
+      <div class="card payment-actions">
+        <button id="copy" type="button" data-label="copy">Copiar PIX</button>
+        <p id="copy-status" class="copy-status" role="status" aria-atomic="true"></p>
+        <div id="manual" hidden>
+          <label for="full-code" data-label="manual">Código PIX completo</label>
+          <textarea id="full-code" readonly rows="4" spellcheck="false"></textarea>
+        </div>
+        <p class="instructions" data-label="instructions">Cole o código no app do banco ou escaneie o QR Code.</p>
+        <canvas id="qr" role="img" aria-label="QR Code PIX"></canvas>
+      </div>
+      <div class="review" role="note">
+        <strong data-label="reviewTitle">ATENÇÃO — CONFIRA ANTES DE PAGAR</strong>
+        <p data-label="reviewBank">Confira o recebedor e o valor no aplicativo do banco antes de autorizar o PIX.</p>
+        <p data-label="reviewManual">O NFC Sam não realiza pagamentos nem verifica sua liquidação bancária. O recebedor controla os recebimentos manualmente.</p>
+      </div>
+    </section>
+
+    <noscript><p class="review">Ative o JavaScript para validar e exibir o código PIX.</p></noscript>
+  </main>
+</body>
+</html>
