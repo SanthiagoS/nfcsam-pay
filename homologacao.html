@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>NFC Sam - Homologação</title>
+
+  <script
+    src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+    defer>
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #101D25;
+      color: #F3F6F4;
+      font-family: Arial, sans-serif;
+      margin: 24px;
+    }
+    main {
+      max-width: 540px;
+      margin: auto;
+      background: #192E34;
+      padding: 24px;
+      border-radius: 14px;
+    }
+    label {
+      display: block;
+      margin-top: 16px;
+      color: #E2B44F;
+    }
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 6px;
+      border-radius: 8px;
+    }
+    input {
+      background: #101D25;
+      color: #F3F6F4;
+      border: 1px solid #39515A;
+    }
+    button {
+      background: #146B58;
+      color: white;
+      border: 0;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+    pre {
+      background: #101D25;
+      padding: 16px;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    #challenge { margin-top: 16px; }
+  </style>
+</head>
+
+<body>
+<main>
+  <h2>NFC Sam — Homologação</h2>
+  <p>Teste de consulta da TAG gerenciada.</p>
+
+  <label for="sitekey">Cloudflare Site Key</label>
+  <input id="sitekey" autocomplete="off">
+
+  <label for="apikey">Supabase Publishable Key</label>
+  <input id="apikey" autocomplete="off">
+
+  <label for="tagid">UUID público da TAG</label>
+  <input id="tagid" autocomplete="off">
+
+  <div id="challenge"></div>
+
+  <button id="consultar" type="button">
+    Consultar TAG
+  </button>
+
+  <pre id="resultado">Aguardando teste...</pre>
+</main>
+
+<script>
+const endpoint =
+  "https://unaftrfhpwtynvmqktqy.supabase.co/functions/v1/nfcsam-pay-intent";
+
+const button = document.getElementById("consultar");
+const output = document.getElementById("resultado");
+
+let widgetId = null;
+
+button.addEventListener("click", () => {
+  const sitekey =
+    document.getElementById("sitekey").value.trim();
+
+  const apikey =
+    document.getElementById("apikey").value.trim();
+
+  const tagid =
+    document.getElementById("tagid").value.trim();
+
+  if (!sitekey || !tagid ||
+      !apikey.startsWith("sb_publishable_")) {
+    output.textContent =
+      "Informe a Site Key, Publishable Key e UUID.";
+    return;
+  }
+
+  if (!window.turnstile) {
+    output.textContent =
+      "Cloudflare ainda não carregado. Tente novamente.";
+    return;
+  }
+
+  button.disabled = true;
+  output.textContent = "Validando segurança...";
+
+  if (widgetId !== null) {
+    turnstile.remove(widgetId);
+    widgetId = null;
+  }
+
+  try {
+    widgetId = turnstile.render("#challenge", {
+      sitekey: sitekey,
+      action: "nfcsam_lookup",
+      theme: "dark",
+
+      callback: async function(token) {
+        output.textContent = "Consultando TAG...";
+
+        try {
+          const response = await fetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": apikey
+            },
+            body: JSON.stringify({
+              operation: "lookup",
+              public_tag_id: tagid,
+              turnstile_token: token
+            })
+          });
+
+          const data = await response.json();
+
+          output.textContent =
+            "HTTP " + response.status + "\n\n" +
+            JSON.stringify(data, null, 2);
+
+        } catch {
+          output.textContent = "Falha na comunicação.";
+        } finally {
+          button.disabled = false;
+        }
+      },
+
+      "error-callback": function() {
+        output.textContent = "Falha no Cloudflare.";
+        button.disabled = false;
+        return true;
+      },
+
+      "expired-callback": function() {
+        output.textContent = "Token expirado. Tente novamente.";
+        button.disabled = false;
+      }
+    });
+  } catch {
+    output.textContent = "Falha ao iniciar o Cloudflare.";
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
